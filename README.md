@@ -1,6 +1,6 @@
 # toko-kelontong-UAS
-- Muhammad Farez Nabil Chosy
-- I Gusti Ayu Diah Permata Sukmahartawan
-- Sampe Silalahi
-- Yohanes Jeannsen
-- I Made Panji Satya Krisna Dinata
+- Muhammad Farez Nabil Chosy (Modul B)
+- I Gusti Ayu Diah Permata Sukmahartawan (Menu Utama)
+- Sampe Silalahi (Modul A)
+- Yohanes Jeannsen (Modul D)
+- I Made Panji Satya Krisna Dinata (Modul C)
