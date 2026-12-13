@@ -24,3 +24,8 @@ struct Transaksi {
 //Modul B, deklarasi tipe data transaksiPenjualan (Farez) 
 void transaksiPenjualan(struct Toko *t, const char *kasir);
 
+//------------------Hasil login----------------
+#define LOGIN_KELUAR   0                         //pilihan keluar
+#define PERAN_OWNER    1                         //login sebagai owner
+#define PERAN_KASIR    2                         //login sebagai kasir
+#define LOGIN_GAGAL    3                         //login gagal
