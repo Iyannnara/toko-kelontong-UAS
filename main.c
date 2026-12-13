@@ -1,1 +1,65 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include "toko.h"
 
+//Modul B,C,D definisi fungsi tanggal (Farez)
+int hariDalamBulan(int bulan, int tahun){
+    int hari[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int kabisat = (tahun % 4 == 0 && tahun % 100 != 0) || tahun % 400 == 0;
+
+    if (bulan == 2 && kabisat)
+        return 29;
+    return hari[bulan - 1];
+}
+
+int tanggalValid(int d, int m, int y){
+    return y >= TAHUN_MIN && y <= TAHUN_MAX && m >= 1 && m <= 12 &&
+           d >= 1 && d <= hariDalamBulan(m, y);
+}
+
+int nomorHari(int d, int m, int y){
+    int yy = y - 1, b;
+    int nomor = 365 * yy + yy / 4 - yy / 100 + yy / 400 + d;   /* hari di tahun-tahun sebelumnya */
+
+    for (b = 1; b < m; b++)                                    /* hari di bulan-bulan sebelumnya */
+        nomor += hariDalamBulan(b, y);
+    return nomor;
+}
+
+int hariKe(int nomor){
+    return (nomor - 1) % 7 + 1;
+}
+
+int awalMinggu(int nomor){
+    return nomor - (hariKe(nomor) - 1);
+}
+
+void tanggalDariNomor(int nomor, int *d, int *m, int *y){
+    int tahun = nomor / 366, bulan = 1;
+
+    if (tahun < 1)
+        tahun = 1;
+    while (nomorHari(1, 1, tahun) > nomor)          /* turun jika terlalu besar */
+        tahun--;
+    while (nomorHari(1, 1, tahun + 1) <= nomor)     /* naik jika terlalu kecil */
+        tahun++;
+    while (bulan < 12 && nomorHari(1, bulan + 1, tahun) <= nomor)
+        bulan++;
+    *y = tahun;
+    *m = bulan;
+    *d = nomor - nomorHari(1, bulan, tahun) + 1;
+}
+
+void bacaTanggal(int *d, int *m, int *y)
+{
+    while (1) {
+        *d = bacaAngka("Tanggal (1-31) : ", 1, 31);
+        *m = bacaAngka("Bulan (1-12)   : ", 1, 12);
+        *y = bacaAngka("Tahun          : ", TAHUN_MIN, TAHUN_MAX);
+        if (tanggalValid(*d, *m, *y))
+            return;
+        printf("  Tanggal %d-%d-%d tidak ada di kalender. Ulangi.\n", *d, *m, *y);
+    }
+}
