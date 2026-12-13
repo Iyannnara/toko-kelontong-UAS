@@ -63,3 +63,31 @@ void bacaTanggal(int *d, int *m, int *y)
         printf("  Tanggal %d-%d-%d tidak ada di kalender. Ulangi.\n", *d, *m, *y);
     }
 }
+
+/* [Modul D - satya] Fungsi muatBarang: memuat barang.txt */
+static int muatBarang(struct Toko *t)
+{
+    FILE *f;
+    char baris[150];
+    int i, jumlah;
+
+    f = fopen(FILE_BARANG, "r");
+    if (f == NULL)                              
+        return 1;
+    if (fgets(baris, sizeof(baris), f) == NULL || sscanf(baris, "%d", &jumlah) != 1 ||
+        jumlah < 0 || jumlah > MAX_BARANG) {
+        fclose(f);
+        return 0;
+    }
+    for (i = 0; i < jumlah; i++) {
+        if (fgets(baris, sizeof(baris), f) == NULL ||
+            sscanf(baris, "%9[^;];%39[^;];%d;%d", t->barang[i].kode, t->barang[i].nama,
+                   &t->barang[i].harga, &t->barang[i].stok) != 4) {
+            fclose(f);
+            return 0;
+        }
+    }
+    t->jumlahBarang = jumlah;
+    fclose(f);
+    return 1;
+}
