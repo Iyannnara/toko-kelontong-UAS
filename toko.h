@@ -4,7 +4,6 @@
 #include <stdio.h>
 
 #define MAX_BARANG     20                        /* jumlah barang maksimal = baris matriks (dipakai juga B, C, D) */
-#define MAX_KASIR      20                        /* jumlah akun kasir maksimal */
 #define JUMLAH_HARI    7                         /* kolom matriks, Senin-Minggu (dipakai juga B, D) */
 #define BATAS_STOK     5                         /* batas peringatan stok menipis */
 #define MAX_STOK       1000                      /* stok atau jumlah beli maksimal (dipakai juga B) */
