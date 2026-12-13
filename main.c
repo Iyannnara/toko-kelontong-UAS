@@ -245,8 +245,18 @@ int simpanData(const struct Toko *t)
 /* [Modul D - satya] Fungsi bacaRiwayat: membaca satu baris riwayat transaksi */
 int bacaRiwayat(FILE *f, struct Transaksi *tr)
 {
-    return fscanf(f, "%d;%9[^;];%d;%d;%d", &tr->idTransaksi, tr->kodeBarang,
-                  &tr->jumlah, &tr->total, &tr->hari) == 5;
+    char baris[100];
+    int n;
+
+    while (fgets(baris, sizeof(baris), f) != NULL) {
+        tr->diskon = 0;
+        n = sscanf(baris, "%d;%9[^;];%d;%d;%d;%d", &tr->idTransaksi, tr->kodeBarang,
+                   &tr->jumlah, &tr->total, &tr->hari, &tr->diskon);
+        if (n == EOF)                               /* baris kosong, lewati */
+            continue;
+        return n >= 5;
+    }
+    return 0;
 }
 
 /* [Modul D - satya] Fungsi bacaTanggalTransaksi: membaca satu baris tanggal transaksi */
