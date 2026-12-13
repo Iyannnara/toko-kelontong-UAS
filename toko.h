@@ -12,6 +12,11 @@
 #define FILE_RIWAYAT "riwayat_transaksi.txt"
 #define FILE_TANGGAL "tanggal_transaksi.txt"
 
+//Login (Diah)
+#define MAX_KASIR      20                        
+#define PANJANG_AKUN   20                       
+#define MIN_PASSWORD   4   
+
 //Modul B (Farez)
 struct Transaksi {
   int idTransaksi;
@@ -24,7 +29,7 @@ struct Transaksi {
 //Modul B, deklarasi tipe data transaksiPenjualan (Farez) 
 void transaksiPenjualan(struct Toko *t, const char *kasir);
 
-//------------------Hasil login----------------
+//------------------Hasil login---------------- (diah)
 #define LOGIN_KELUAR   0                         //pilihan keluar
 #define PERAN_OWNER    1                         //login sebagai owner
 #define PERAN_KASIR    2                         //login sebagai kasir
