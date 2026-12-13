@@ -62,6 +62,9 @@ struct Transaksi {
   int hari;
 };
 
+// Module C declaration
+void menuLaporanMingguan(struct Toko *t);
+
 //diah
 struct Akun {
     char username[PANJANG_AKUN];
