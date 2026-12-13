@@ -24,8 +24,3 @@ struct Transaksi {
 //Modul B, deklarasi tipe data transaksiPenjualan (Farez) 
 void transaksiPenjualan(struct Toko *t, const char *kasir);
 
-//Deklarasi Fungsi Helper & Validasi (diah)
-void bersihkanBuffer(void);
-int bacaIntValid(const char *pesan, int min, int max);
-void bacaStringValid(const char *pesan, char *tujuan, int panjangMax);
-void ubahKeKapital(char *teks);
