@@ -1,4 +1,3 @@
-
 #include "toko.h"
 
 /* Menghitung total barang terjual selama 7 hari */
@@ -25,29 +24,56 @@ int totalPenjualanHari(struct Toko *t, int hari) {
     return total;
 }
 
-/* Menghitung pendapatan selama satu hari */
-long long pendapatanHari(struct Toko *t, int hari) {
-    long long total = 0;
-    int i;
-
-    for (i = 0; i < t->jumlahBarang; i++) {
-        total += (long long)t->penjualan[i][hari]
-                 * t->barang[i].harga;
-    }
-
-    return total;
-}
-
-/* Menghitung pendapatan selama satu minggu */
-long long pendapatanMingguan(struct Toko *t) {
-    long long total = 0;
+/* Menghitung pendapatan tiap hari SETELAH diskon, untuk minggu yang dicatat matriks.
+ * Sumbernya riwayat_transaksi.txt (total dan persen diskon) dan tanggal_transaksi.txt
+ * (tanggal). Keduanya urut nomor transaksi, jadi dibaca bersamaan.
+ * Hasil: pendapatan[0] = Senin ... pendapatan[6] = Minggu */
+void hitungPendapatan(struct Toko *t, double pendapatan[]) {
+    FILE *fRiwayat, *fTanggal;
+    struct Transaksi tr;
+    int idT = 0, nomorT = 0, adaT;
     int hari;
 
     for (hari = 0; hari < 7; hari++) {
-        total += pendapatanHari(t, hari);
+        pendapatan[hari] = 0;
     }
 
-    return total;
+    if (t->mingguAktif == 0) {
+        return;
+    }
+
+    fRiwayat = fopen(FILE_RIWAYAT, "r");
+    fTanggal = fopen(FILE_TANGGAL, "r");
+    if (fRiwayat == NULL || fTanggal == NULL) {
+        if (fRiwayat != NULL) {
+            fclose(fRiwayat);
+        }
+        if (fTanggal != NULL) {
+            fclose(fTanggal);
+        }
+        return;
+    }
+
+    adaT = bacaTanggalTransaksi(fTanggal, &idT, &nomorT);
+    while (bacaRiwayat(fRiwayat, &tr)) {
+        /* Susul nomor transaksi di file tanggal */
+        while (adaT && idT < tr.idTransaksi) {
+            adaT = bacaTanggalTransaksi(fTanggal, &idT, &nomorT);
+        }
+        if (!adaT) {
+            break;
+        }
+
+        /* Hanya transaksi di minggu yang dicatat matriks */
+        if (idT == tr.idTransaksi &&
+            nomorT >= t->mingguAktif && nomorT <= t->mingguAktif + 6) {
+            pendapatan[nomorT - t->mingguAktif] +=
+                (double)tr.total * (100 - tr.diskon) / 100.0;
+        }
+    }
+
+    fclose(fRiwayat);
+    fclose(fTanggal);
 }
 
 /* Menampilkan matriks penjualan mingguan */
@@ -89,21 +115,20 @@ void tampilkanMatriksPenjualan(struct Toko *t, FILE *file) {
     fprintf(file, "\n");
 }
 
-/* Menampilkan pendapatan harian dan mingguan */
-void tampilkanPendapatan(struct Toko *t, FILE *file) {
+/* Menampilkan pendapatan harian dan mingguan (sudah dipotong diskon) */
+void tampilkanPendapatan(FILE *file, const double pendapatan[]) {
+    double seminggu = 0;
     int hari;
 
-    fprintf(file, "\n========== PENDAPATAN HARIAN ==========\n");
+    fprintf(file, "\n====== PENDAPATAN HARIAN (SETELAH DISKON) ======\n");
 
     for (hari = 0; hari < 7; hari++) {
-        fprintf(file, "Hari %d: Rp%lld\n",
-                hari + 1,
-                pendapatanHari(t, hari));
+        fprintf(file, "Hari %d: Rp%.0f\n", hari + 1, pendapatan[hari]);
+        seminggu += pendapatan[hari];
     }
 
     fprintf(file, "---------------------------------------\n");
-    fprintf(file, "TOTAL MINGGUAN: Rp%lld\n",
-            pendapatanMingguan(t));
+    fprintf(file, "TOTAL MINGGUAN: Rp%.0f\n", seminggu);
 }
 
 /* Menentukan barang paling laris */
@@ -161,8 +186,12 @@ void tampilkanPeringatanStok(struct Toko *t, FILE *file) {
 
 /* Membuat laporan mingguan */
 void buatLaporanMingguan(struct Toko *t, FILE *file) {
+    double pendapatan[7];
+
+    hitungPendapatan(t, pendapatan);
+
     tampilkanMatriksPenjualan(t, file);
-    tampilkanPendapatan(t, file);
+    tampilkanPendapatan(file, pendapatan);
     tampilkanBarangTerlaris(t, file);
     tampilkanPeringatanStok(t, file);
 }
@@ -223,5 +252,3 @@ void menuLaporanMingguan(struct Toko *t) {
 
     } while (pilihan != 0);
 }
-
-
