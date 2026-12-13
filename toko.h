@@ -1,7 +1,7 @@
 //Modul B (Farez)
 #ifndef TOKO_H
 #define TOKO_H
-#include <stio.h>
+#include <stdio.h>
 
 //Modul B (Farez)
 #define MAX_HARGA 1000000000
