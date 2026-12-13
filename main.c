@@ -91,3 +91,45 @@ static int muatBarang(struct Toko *t)
     fclose(f);
     return 1;
 }
+
+/* [Modul D - Satya] Fungsi muatPenjualan: memuat matriks dari penjualan.txt */
+static int muatPenjualan(struct Toko *t)
+{
+    FILE *f;
+    int i, h, jumlah;
+
+    f = fopen(FILE_PENJUALAN, "r");
+    if (f == NULL)
+        return 1;
+    if (fscanf(f, "%d", &jumlah) != 1 || jumlah < 0 || jumlah > t->jumlahBarang) {
+        fclose(f);
+        return 0;
+    }
+    for (i = 0; i < jumlah; i++)
+        for (h = 0; h < JUMLAH_HARI; h++)
+            if (fscanf(f, "%d", &t->penjualan[i][h]) != 1) {
+                fclose(f);
+                return 0;
+            }
+    fclose(f);
+    return 1;
+}
+
+/* [Modul D - satya] Fungsi muatMinggu: memuat minggu_aktif.txt */
+static int muatMinggu(struct Toko *t)
+{
+    FILE *f;
+    int d, m, y;
+
+    f = fopen(FILE_MINGGU, "r");
+    if (f == NULL)
+        return 1;
+    if (fscanf(f, "%d %d %d", &d, &m, &y) != 3 || !tanggalValid(d, m, y) ||
+        hariKe(nomorHari(d, m, y)) != 1) {         
+        fclose(f);
+        return 0;
+    }
+    t->mingguAktif = nomorHari(d, m, y);
+    fclose(f);
+    return 1;
+}
