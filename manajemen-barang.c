@@ -29,3 +29,39 @@ void tampilBarang(const struct Toko *t, int dari, int sampai)
                t->barang[i].harga, t->barang[i].stok);
 }
 
+//Modul A - (sampe) - menambahkan fitur pencarian barang
+void cariBarang(const struct Toko *t)
+{
+    char kode[10];
+    int i;
+
+    bacaKode(kode);
+    i = cariIndeks(t, kode);
+    if (i == -1)
+        printf("Barang tidak ditemukan.\n");
+    else
+        tampilBarang(t, i, i + 1);                
+}
+
+//Modul A - (sampe) - menambahkan fitur tambah barang
+static void tambahBarang(struct Toko *t)
+{
+    struct Barang *b;
+
+    if (t->jumlahBarang >= MAX_BARANG) {
+        printf("Data barang sudah penuh (maksimal %d).\n", MAX_BARANG);
+        return;
+    }
+    b = &t->barang[t->jumlahBarang];               
+    bacaKode(b->kode);
+    if (cariIndeks(t, b->kode) != -1) {
+        printf("Kode %s sudah dipakai.\n", b->kode);
+        return;
+    }
+    bacaTeks("Nama barang : ", b->nama, sizeof(b->nama));
+    b->harga = bacaAngka("Harga       : ", 0, MAX_HARGA);
+    b->stok = bacaAngka("Stok        : ", 0, MAX_STOK);
+    t->jumlahBarang++;
+    printf("Barang berhasil ditambahkan.\n");
+}
+
