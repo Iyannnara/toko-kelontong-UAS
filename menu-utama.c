@@ -135,3 +135,97 @@ static int login(const struct Toko *t, char *pengguna)
     return LOGIN_GAGAL;
 }
 
+// ----------Menu sesuai akun----------
+//Fungsi menuOwner: menu untuk owner
+static void menuOwner(struct Toko *t, const char *pengguna)
+{
+    int pilihan;
+
+    do {
+        printf("\n===== MENU OWNER (%s) =====\n", pengguna);
+        printf("1. Kelola Barang (tambah, tampil, cari, ubah)\n");
+        printf("2. Kelola Akun Kasir\n");
+        printf("3. Laporan Mingguan\n");
+        printf("4. Simpan Data\n");
+        printf("0. Logout\n");
+        pilihan = bacaAngka("Pilih menu: ", 0, 4);
+
+        switch (pilihan) {
+        case 1:     //Kelola Barang
+            menuBarang(t);
+            simpanData(t);
+            break;
+        case 2:
+            menuAkun(t);
+            break;
+        case 3:     //Laporan Mingguan
+            laporanMingguan(t);
+            break;
+        case 4:     //Simpan Data
+            if (simpanData(t)) {
+                printf("Data tersimpan.\n");
+            }
+            break;
+        }
+    } while (pilihan != 0);
+}
+
+//Fungsi menuKasir: menu untuk kasir
+{
+    int pilihan;
+
+    do {
+        printf("\n===== MENU KASIR (%s) =====\n", pengguna);
+        printf("1. Kelola Barang (tambah, tampil, cari, ubah)\n");
+        printf("2. Transaksi Penjualan\n");
+        printf("3. Laporan Mingguan\n");
+        printf("4. Simpan Data\n");
+        printf("0. Keluar (simpan otomatis)\n");
+        pilihan = bacaAngka("Pilih menu: ", 0, 4);
+
+        switch (pilihan) {
+        case 1:     //Kelola Barang
+            menuBarang(t);
+            simpanData(t);
+            break;
+        case 2:     //Transaksi Penjualan
+            transaksiPenjualan(t, pengguna);
+            break;
+        case 3:     //Laporan Mingguan
+            laporanMingguan(t);
+            break;
+        case 4:     //Simpan Data
+            if (simpanData(t)) {
+                printf("Data tersimpan.\n");
+            }
+            break;
+        }
+    } while (pilihan != 0);
+}
+
+//Fungsi main: titik awal program
+int main(void)
+{
+    struct Toko toko;                               //seluruh data program
+    char pengguna[PANJANG_AKUN];
+    int peran;
+
+    if (!muatData(&toko)) {
+        printf("File data rusak. Periksa file .txt di folder program.\n");
+        return 1;
+    }
+
+    do {
+        peran = login(&toko, pengguna);
+        if (peran == PERAN_OWNER)
+            menuOwner(&toko, pengguna);
+        else if (peran == PERAN_KASIR)
+            menuKasir(&toko, pengguna);
+        if (peran == PERAN_OWNER || peran == PERAN_KASIR)
+            simpanData(&toko);                      //simpan otomatis saat logout
+    } while (peran != LOGIN_KELUAR);
+
+    printf("Terima kasih.\n");
+    return 0;
+}
+
