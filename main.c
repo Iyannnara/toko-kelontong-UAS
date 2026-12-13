@@ -181,3 +181,62 @@ static int muatAkun(struct Toko *t)
     fclose(f);
     return 1;
 }
+
+/* [Modul D - satya] Fungsi muatData: memuat semua data saat program dibuka */
+int muatData(struct Toko *t)
+{
+    memset(t, 0, sizeof(*t));                     
+    return muatBarang(t) && muatPenjualan(t) && muatMinggu(t) && muatAkun(t);
+}
+
+/* [Modul D - satya] Fungsi simpanData: menyimpan data ke file */
+int simpanData(const struct Toko *t)
+{
+    FILE *f;
+    int i, h, d, m, y;
+
+    f = fopen(FILE_BARANG, "w");
+    if (f == NULL) {
+        printf("Gagal menyimpan %s\n", FILE_BARANG);
+        return 0;
+    }
+    fprintf(f, "%d\n", t->jumlahBarang);
+    for (i = 0; i < t->jumlahBarang; i++)
+        fprintf(f, "%s;%s;%d;%d\n", t->barang[i].kode, t->barang[i].nama,
+                t->barang[i].harga, t->barang[i].stok);
+    fclose(f);
+
+    f = fopen(FILE_PENJUALAN, "w");
+    if (f == NULL) {
+        printf("Gagal menyimpan %s\n", FILE_PENJUALAN);
+        return 0;
+    }
+    fprintf(f, "%d\n", t->jumlahBarang);
+    for (i = 0; i < t->jumlahBarang; i++) {
+        for (h = 0; h < JUMLAH_HARI; h++)
+            fprintf(f, "%d ", t->penjualan[i][h]);
+        fprintf(f, "\n");
+    }
+    fclose(f);
+
+    if (t->mingguAktif > 0) {
+        f = fopen(FILE_MINGGU, "w");
+        if (f == NULL) {
+            printf("Gagal menyimpan %s\n", FILE_MINGGU);
+            return 0;
+        }
+        tanggalDariNomor(t->mingguAktif, &d, &m, &y);
+        fprintf(f, "%d %d %d\n", d, m, y);
+        fclose(f);
+    }
+
+    f = fopen(FILE_KASIR, "w");
+    if (f == NULL) {
+        printf("Gagal menyimpan %s\n", FILE_KASIR);
+        return 0;
+    }
+    for (i = 0; i < t->jumlahKasir; i++)
+        fprintf(f, "%s;%s\n", t->kasir[i].username, t->kasir[i].password);
+    fclose(f);
+    return 1;
+}
