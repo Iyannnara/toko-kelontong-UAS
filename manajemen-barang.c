@@ -65,3 +65,45 @@ static void tambahBarang(struct Toko *t)
     printf("Barang berhasil ditambahkan.\n");
 }
 
+//Modul A - (sampe) - menambahkan fitur ubah harga dan stok
+static void ubahBarang(struct Toko *t)
+{
+    char kode[10];
+    int i, pilihan;
+
+    bacaKode(kode);
+    i = cariIndeks(t, kode);
+    if (i == -1) {
+        printf("Barang tidak ditemukan.\n");
+        return;
+    }
+    tampilBarang(t, i, i + 1);
+    printf("\n1. Ubah harga\n2. Ubah stok\n0. Batal\n");
+    pilihan = bacaAngka("Pilih: ", 0, 2);
+    if (pilihan == 1)
+        t->barang[i].harga = bacaAngka("Harga baru : ", 0, MAX_HARGA);
+    else if (pilihan == 2)
+        t->barang[i].stok = bacaAngka("Stok baru  : ", 0, MAX_STOK);
+    if (pilihan != 0)
+        printf("Data berhasil diubah.\n");
+}
+
+//Modul A - (sampe) - menambahkan menu kelola barang
+void menuBarang(struct Toko *t)
+{
+    int pilihan;
+
+    do {
+        printf("\n--- KELOLA BARANG ---\n");
+        printf("1. Tambah barang\n2. Tampilkan semua barang\n");
+        printf("3. Cari barang\n4. Ubah harga/stok\n0. Kembali\n");
+        pilihan = bacaAngka("Pilih: ", 0, 4);
+        switch (pilihan) {
+        case 1: tambahBarang(t); break;
+        case 2: tampilBarang(t, 0, t->jumlahBarang); break;
+        case 3: cariBarang(t); break;
+        case 4: ubahBarang(t); break;
+        }
+    } while (pilihan != 0);
+}
+ 
