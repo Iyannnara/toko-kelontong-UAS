@@ -133,3 +133,51 @@ static int muatMinggu(struct Toko *t)
     fclose(f);
     return 1;
 }
+
+/* [Modul D - satya] Fungsi bacaAkun: memecah baris username;password */
+static int bacaAkun(const char *baris, struct Akun *a)
+{
+    return sscanf(baris, "%19[^;];%19[^;]", a->username, a->password) == 2;
+}
+
+/* [Modul D - satya] Fungsi muatAkun: memuat akun owner dan kasir */
+static int muatAkun(struct Toko *t)
+{
+    FILE *f;
+    char baris[100];
+
+    f = fopen(FILE_OWNER, "r");
+    if (f == NULL) {                         
+        strcpy(t->owner.username, "owner");
+        strcpy(t->owner.password, "owner123");
+        f = fopen(FILE_OWNER, "w");
+        if (f == NULL)
+            return 0;
+        fprintf(f, "%s;%s\n", t->owner.username, t->owner.password);
+        fclose(f);
+        printf("File %s dibuat. Login owner: owner / owner123\n", FILE_OWNER);
+    } else {
+        baris[0] = '\0';
+        fgets(baris, sizeof(baris), f);
+        fclose(f);
+        baris[strcspn(baris, "\r\n")] = '\0';
+        if (!bacaAkun(baris, &t->owner))
+            return 0;
+    }
+
+    f = fopen(FILE_KASIR, "r");
+    if (f == NULL)
+        return 1;
+    while (fgets(baris, sizeof(baris), f) != NULL) {
+        baris[strcspn(baris, "\r\n")] = '\0';
+        if (baris[0] == '\0')                    
+            continue;
+        if (t->jumlahKasir >= MAX_KASIR || !bacaAkun(baris, &t->kasir[t->jumlahKasir])) {
+            fclose(f);
+            return 0;
+        }
+        t->jumlahKasir++;
+    }
+    fclose(f);
+    return 1;
+}
