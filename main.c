@@ -240,3 +240,39 @@ int simpanData(const struct Toko *t)
     fclose(f);
     return 1;
 }
+
+/*riwayat transaksi*/
+/* [Modul D - satya] Fungsi bacaRiwayat: membaca satu baris riwayat transaksi */
+int bacaRiwayat(FILE *f, struct Transaksi *tr)
+{
+    return fscanf(f, "%d;%9[^;];%d;%d;%d", &tr->idTransaksi, tr->kodeBarang,
+                  &tr->jumlah, &tr->total, &tr->hari) == 5;
+}
+
+/* [Modul D - satya] Fungsi bacaTanggalTransaksi: membaca satu baris tanggal transaksi */
+int bacaTanggalTransaksi(FILE *f, int *id, int *nomor)
+{
+    int d, m, y;
+
+    if (fscanf(f, "%d;%d;%d;%d", id, &d, &m, &y) != 4 || !tanggalValid(d, m, y))
+        return 0;
+    *nomor = nomorHari(d, m, y);
+    return 1;
+}
+
+/* [Modul D - satya] Fungsi idBerikutnya: menentukan nomor transaksi berikutnya */
+int idBerikutnya(void)
+{
+    FILE *f;
+    struct Transaksi tr;
+    int terbesar = 0;
+
+    f = fopen(FILE_RIWAYAT, "r");
+    if (f == NULL)
+        return 1;
+    while (bacaRiwayat(f, &tr))
+        if (tr.idTransaksi > terbesar)
+            terbesar = tr.idTransaksi;
+    fclose(f);
+    return terbesar + 1;
+}
