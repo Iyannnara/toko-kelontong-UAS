@@ -2,6 +2,15 @@
 #include <string.h>
 #include "toko.h"
 
+/* Menghitung nominal diskon: berlaku jika total belanja lebih dari
+ * MIN_BAYAR_DISKON, besarnya MAX_DISKON persen (nilai dari toko.h) */
+static int hitungDiskon(int total) {
+    if (total > MIN_BAYAR_DISKON) {
+        return (int)((long long)total * MAX_DISKON / 100);
+    }
+    return 0;
+}
+
 /* Mengisi keranjang belanja; mengembalikan jumlah jenis barang di keranjang */
 static int isiKeranjang(const struct Toko *t, struct Transaksi keranjang[], int *totalBelanja) {
     char kode[10];
@@ -61,7 +70,7 @@ static int isiKeranjang(const struct Toko *t, struct Transaksi keranjang[], int 
 
 /* Mencetak struk transaksi */
 static void cetakStruk(const struct Toko *t, const struct Transaksi keranjang[],
-                       int banyak, int total, int bayar,
+                       int banyak, int total, int diskon, int bayar,
                        const char *tanggal, const char *kasir) {
     int k, i;
 
@@ -80,8 +89,10 @@ static void cetakStruk(const struct Toko *t, const struct Transaksi keranjang[],
 
     printf("------------------------------------------------------\n");
     printf("%-37s %14d\n", "TOTAL", total);
+    printf("%-37s %14d\n", "Diskon", diskon);
+    printf("%-37s %14d\n", "Total akhir", total - diskon);
     printf("%-37s %14d\n", "Uang bayar", bayar);
-    printf("%-37s %14d\n", "Kembalian", bayar - total);
+    printf("%-37s %14d\n", "Kembalian", bayar - (total - diskon));
     printf("======================================================\n");
 }
 
@@ -90,7 +101,7 @@ void transaksiPenjualan(struct Toko *t, const char *kasir) {
     struct Transaksi keranjang[MAX_BARANG];     /* belanjaan transaksi ini saja */
     FILE *fRiwayat, *fTanggal;
     char tanggal[40];
-    int banyak, total, bayar, id;
+    int banyak, total, diskon, totalAkhir, persen, bayar, id;
     int i, k, h;
     int tgl, bln, thn, hari, senin;
 
@@ -115,19 +126,29 @@ void transaksiPenjualan(struct Toko *t, const char *kasir) {
         return;
     }
 
-    /* 3. Pembayaran (ketik 0 untuk batal) */
+    /* 3. Hitung diskon (batas dan persen dari toko.h), lalu pembayaran */
+    diskon = hitungDiskon(total);
+    totalAkhir = total - diskon;
+    persen = (diskon > 0) ? MAX_DISKON : 0;     /* persen yang dicatat ke riwayat */
+
     printf("\nTotal belanja: %d\n", total);
+    if (diskon > 0) {
+        printf("Diskon %d%% diterapkan: -%d\n", MAX_DISKON, diskon);
+        printf("Total belanja setelah diskon: %d\n", totalAkhir);
+    }
+
+    /* Ketik 0 untuk batal */
     do {
         bayar = bacaAngka("Uang bayar (0 = batal): ", 0, MAX_UANG);
 
-        if (bayar == 0 && total > 0) {
+        if (bayar == 0 && totalAkhir > 0) {
             printf("Transaksi dibatalkan.\n");
             return;
         }
-        if (bayar < total) {
-            printf("Uang kurang %d.\n", total - bayar);
+        if (bayar < totalAkhir) {
+            printf("Uang kurang %d.\n", totalAkhir - bayar);
         }
-    } while (bayar < total);
+    } while (bayar < totalAkhir);
 
     /* 4. Buka file lebih dulu. Jika gagal, batal sebelum stok diubah. */
     id = idBerikutnya();
@@ -159,6 +180,7 @@ void transaksiPenjualan(struct Toko *t, const char *kasir) {
     for (k = 0; k < banyak; k++) {
         keranjang[k].idTransaksi = id;
         keranjang[k].hari = hari;
+        keranjang[k].diskon = persen;
 
         i = cariIndeks(t, keranjang[k].kodeBarang);
         t->barang[i].stok -= keranjang[k].jumlah;
@@ -168,8 +190,8 @@ void transaksiPenjualan(struct Toko *t, const char *kasir) {
             t->penjualan[i][hari - 1] += keranjang[k].jumlah;
         }
 
-        fprintf(fRiwayat, "%d;%s;%d;%d;%d\n", id, keranjang[k].kodeBarang,
-                keranjang[k].jumlah, keranjang[k].total, hari);
+        fprintf(fRiwayat, "%d;%s;%d;%d;%d;%d\n", id, keranjang[k].kodeBarang,
+                keranjang[k].jumlah, keranjang[k].total, hari, keranjang[k].diskon);
     }
     fprintf(fTanggal, "%d;%d;%d;%d\n", id, tgl, bln, thn);
 
@@ -177,6 +199,6 @@ void transaksiPenjualan(struct Toko *t, const char *kasir) {
     fclose(fTanggal);
 
     /* 7. Cetak struk dan simpan data */
-    cetakStruk(t, keranjang, banyak, total, bayar, tanggal, kasir);
+    cetakStruk(t, keranjang, banyak, total, diskon, bayar, tanggal, kasir);
     simpanData(t);                              /* langsung simpan agar data selalu cocok */
 }
