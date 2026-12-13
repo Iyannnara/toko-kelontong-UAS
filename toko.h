@@ -16,6 +16,9 @@
 #define MAX_KASIR      20                        
 #define PANJANG_AKUN   20                       
 #define MIN_PASSWORD   4   
+//File
+#define FILE_OWNER     "akun_owner.txt"          
+#define FILE_KASIR     "akun_kasir.txt"  
 
 //Modul B (Farez)
 struct Transaksi {
