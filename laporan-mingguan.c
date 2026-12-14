@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <string.h>
 #include "toko.h"
 
 /* Menghitung total barang terjual selama 7 hari */
