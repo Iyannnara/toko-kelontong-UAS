@@ -131,7 +131,7 @@ void menuBarang(struct Toko *t)
     do {
         printf("\n--- KELOLA BARANG ---\n");
         printf("1. Tambah barang\n2. Tampilkan semua barang\n");
-        printf("3. Cari barang\n4. Ubah harga/stok\n 5. Hapus barang\n0. Kembali\n");
+        printf("3. Cari barang\n4. Ubah harga/stok\n5. Hapus barang\n0. Kembali\n");
         pilihan = bacaAngka("Pilih: ", 0, 5);
         switch (pilihan) {
         case 1: tambahBarang(t); break;
