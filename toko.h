@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #define MAX_BARANG     20                        /* jumlah barang maksimal = baris matriks (dipakai juga B, C, D) */
+#define MAX_KASIR      20                        /* jumlah akun kasir maksimal */
 #define JUMLAH_HARI    7                         /* kolom matriks, Senin-Minggu (dipakai juga B, D) */
 #define BATAS_STOK     5                         /* batas peringatan stok menipis */
 #define MAX_STOK       1000                      /* stok atau jumlah beli maksimal (dipakai juga B) */
@@ -42,6 +43,12 @@ struct Barang {
     int stok;
 };
 
+//diah
+struct Akun {
+    char username[PANJANG_AKUN];
+    char password[PANJANG_AKUN];
+};
+
 struct Toko {
     struct Barang barang[MAX_BARANG];
     int jumlahBarang;
@@ -59,15 +66,7 @@ struct Transaksi {
   int jumlah;
   int total;
   int hari;
-};
-
-// Module C declaration
-void menuLaporanMingguan(struct Toko *t);
-
-//diah
-struct Akun {
-    char username[PANJANG_AKUN];
-    char password[PANJANG_AKUN];
+  int diskon;
 };
 
 void bacaBaris(const char *pesan, char *hasil, int ukuran);              /* [Validasi input - Anggota 1] membaca satu baris ketikan */
@@ -96,7 +95,7 @@ void tampilBarang(const struct Toko *t, int dari, int sampai);           /* [Mod
 void cariBarang(const struct Toko *t);                                   /* [Modul A - Anggota 1] mencari lalu menampilkan satu barang */
 void menuBarang(struct Toko *t);   
 
-void laporanMingguan(const struct Toko *t);
+void menuLaporanMingguan(struct Toko *t);
 
 //Modul B, deklarasi tipe data transaksiPenjualan (Farez) 
 void transaksiPenjualan(struct Toko *t, const char *kasir);
