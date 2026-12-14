@@ -1,231 +1,256 @@
-/// menu utama, login, dan akun kasir
 #include <stdio.h>
 #include <string.h>
 #include "toko.h"
 
-//-----------Akun kasir yang diatur oleh owner-------------
-//Fungsi cariKasir: mencari akun kasir
-static int cariKasir(const struct Toko *t, const char *username)
-{
+/* Menghitung total barang terjual selama 7 hari */
+int totalPenjualanBarang(struct Toko *t, int indeks) {
+    int total = 0;
+    int hari;
+
+    for (hari = 0; hari < 7; hari++) {
+        total += t->penjualan[indeks][hari];
+    }
+
+    return total;
+}
+
+/* Menghitung total seluruh barang terjual pada satu hari */
+int totalPenjualanHari(struct Toko *t, int hari) {
+    int total = 0;
     int i;
 
-    for (i = 0; i < t->jumlahKasir; i++)
-        if (strcmp(t->kasir[i].username, username) == 0)
-            return i;
-    return -1;
+    for (i = 0; i < t->jumlahBarang; i++) {
+        total += t->penjualan[i][hari];
+    }
+
+    return total;
 }
 
-//Fungsi bacaAkunBaru: membaca username/password baru
-static void bacaAkunBaru(const char *pesan, char *hasil, int minPanjang)
-{
-    while (1) {
-        bacaTeks(pesan, hasil, PANJANG_AKUN);
-        if (strchr(hasil, ' ') != NULL)
-            printf("  Tidak boleh ada spasi.\n");
-        else if ((int)strlen(hasil) < minPanjang)
-            printf("  Minimal %d karakter.\n", minPanjang);
-        else
-            return;
+/* Menghitung pendapatan tiap hari SETELAH diskon, untuk minggu yang dicatat matriks.
+ * Sumbernya riwayat_transaksi.txt (total dan persen diskon) dan tanggal_transaksi.txt
+ * (tanggal). Keduanya urut nomor transaksi, jadi dibaca bersamaan.
+ * Hasil: pendapatan[0] = Senin ... pendapatan[6] = Minggu */
+void hitungPendapatan(struct Toko *t, double pendapatan[]) {
+    FILE *fRiwayat, *fTanggal;
+    struct Transaksi tr;
+    int idT = 0, nomorT = 0, adaT;
+    int hari;
+
+    for (hari = 0; hari < 7; hari++) {
+        pendapatan[hari] = 0;
     }
+
+    if (t->mingguAktif == 0) {
+        return;
+    }
+
+    fRiwayat = fopen(FILE_RIWAYAT, "r");
+    fTanggal = fopen(FILE_TANGGAL, "r");
+    if (fRiwayat == NULL || fTanggal == NULL) {
+        if (fRiwayat != NULL) {
+            fclose(fRiwayat);
+        }
+        if (fTanggal != NULL) {
+            fclose(fTanggal);
+        }
+        return;
+    }
+
+    adaT = bacaTanggalTransaksi(fTanggal, &idT, &nomorT);
+    while (bacaRiwayat(fRiwayat, &tr)) {
+        /* Susul nomor transaksi di file tanggal */
+        while (adaT && idT < tr.idTransaksi) {
+            adaT = bacaTanggalTransaksi(fTanggal, &idT, &nomorT);
+        }
+        if (!adaT) {
+            break;
+        }
+
+        /* Hanya transaksi di minggu yang dicatat matriks */
+        if (idT == tr.idTransaksi &&
+            nomorT >= t->mingguAktif && nomorT <= t->mingguAktif + 6) {
+            pendapatan[nomorT - t->mingguAktif] +=
+                (double)tr.total * (100 - tr.diskon) / 100.0;
+        }
+    }
+
+    fclose(fRiwayat);
+    fclose(fTanggal);
 }
 
-//Fungsi tambahKasir: membuat akun kasir
-static void tambahKasir(struct Toko *t)
-{
-    struct Akun baru;
-    char ulang[PANJANG_AKUN];
+/* Menampilkan matriks penjualan mingguan */
+void tampilkanMatriksPenjualan(struct Toko *t, FILE *file) {
+    int i, hari;
+    int totalBarang;
 
-    if (t->jumlahKasir >= MAX_KASIR) {
-        printf("Akun kasir sudah penuh (maksimal %d).\n", MAX_KASIR);
-        return;
+    fprintf(file, "\n========== MATRIKS PENJUALAN ==========\n");
+
+    fprintf(file, "%-10s %-18s", "Kode", "Nama");
+
+    for (hari = 0; hari < 7; hari++) {
+        fprintf(file, "%8d", hari + 1);
     }
-    bacaAkunBaru("Username kasir  : ", baru.username, 1);
-    if (strcmp(baru.username, t->owner.username) == 0 || cariKasir(t, baru.username) != -1) {
-        printf("Username sudah dipakai.\n");
-        return;
+
+    fprintf(file, "%10s\n", "Total");
+
+    for (i = 0; i < t->jumlahBarang; i++) {
+        totalBarang = totalPenjualanBarang(t, i);
+
+        fprintf(file, "%-10s %-18s",
+                t->barang[i].kode,
+                t->barang[i].nama);
+
+        for (hari = 0; hari < 7; hari++) {
+            fprintf(file, "%8d", t->penjualan[i][hari]);
+        }
+
+        fprintf(file, "%10d\n", totalBarang);
     }
-    bacaAkunBaru("Password        : ", baru.password, MIN_PASSWORD);
-    bacaAkunBaru("Ulangi password : ", ulang, 1);
-    if (strcmp(baru.password, ulang) != 0) {
-        printf("Password tidak sama. Akun tidak dibuat.\n");
-        return;
+
+    fprintf(file, "-----------------------------------------------\n");
+    fprintf(file, "%-29s", "Total per hari");
+
+    for (hari = 0; hari < 7; hari++) {
+        fprintf(file, "%8d", totalPenjualanHari(t, hari));
     }
-    t->kasir[t->jumlahKasir] = baru;
-    t->jumlahKasir++;
-    if (simpanData(t))
-        printf("Akun kasir %s berhasil dibuat.\n", baru.username);
+
+    fprintf(file, "\n");
 }
 
-//Fungsi tampilKasir: menampilkan daftar kasir
-static void tampilKasir(const struct Toko *t)
-{
+/* Menampilkan pendapatan harian dan mingguan (sudah dipotong diskon) */
+void tampilkanPendapatan(FILE *file, const double pendapatan[]) {
+    double seminggu = 0;
+    int hari;
+
+    fprintf(file, "\n====== PENDAPATAN HARIAN (SETELAH DISKON) ======\n");
+
+    for (hari = 0; hari < 7; hari++) {
+        fprintf(file, "Hari %d: Rp%.0f\n", hari + 1, pendapatan[hari]);
+        seminggu += pendapatan[hari];
+    }
+
+    fprintf(file, "---------------------------------------\n");
+    fprintf(file, "TOTAL MINGGUAN: Rp%.0f\n", seminggu);
+}
+
+/* Menentukan barang paling laris */
+void tampilkanBarangTerlaris(struct Toko *t, FILE *file) {
     int i;
+    int indeksTerlaris = -1;
+    int jumlahTerbanyak = 0;
+    int total;
 
-    if (t->jumlahKasir == 0)
-        printf("Belum ada akun kasir.\n");
-    for (i = 0; i < t->jumlahKasir; i++)
-        printf("%2d. %s\n", i + 1, t->kasir[i].username);
-}
+    fprintf(file, "\n========== BARANG PALING LARIS ==========\n");
 
-//Fungsi hapusKasir: menghapus akun kasir
-static void hapusKasir(struct Toko *t)
-{
-    char username[PANJANG_AKUN];
-    int i, idx;
+    for (i = 0; i < t->jumlahBarang; i++) {
+        total = totalPenjualanBarang(t, i);
 
-    bacaTeks("Username kasir yang dihapus : ", username, sizeof(username));
-    idx = cariKasir(t, username);
-    if (idx == -1) {
-        printf("Akun tidak ditemukan.\n");
-        return;
+        if (total > jumlahTerbanyak) {
+            jumlahTerbanyak = total;
+            indeksTerlaris = i;
+        }
     }
-    if (!bacaYaTidak("Yakin dihapus? (y/n): "))
-        return;
-    for (i = idx; i < t->jumlahKasir - 1; i++)      //geser akun di belakangnya ke depan
-        t->kasir[i] = t->kasir[i + 1];
-    t->jumlahKasir--;
-    if (simpanData(t))
-        printf("Akun dihapus.\n");
+
+    if (indeksTerlaris == -1) {
+        fprintf(file, "Belum ada transaksi penjualan.\n");
+    } else {
+        fprintf(file, "Nama barang : %s\n",
+                t->barang[indeksTerlaris].nama);
+        fprintf(file, "Kode barang : %s\n",
+                t->barang[indeksTerlaris].kode);
+        fprintf(file, "Jumlah terjual: %d\n",
+                jumlahTerbanyak);
+    }
 }
 
-//Fungsi menuAkun: submenu akun kasir
-static void menuAkun(struct Toko *t)
-{
+/* Menampilkan peringatan stok menipis */
+void tampilkanPeringatanStok(struct Toko *t, FILE *file) {
+    int i;
+    int ditemukan = 0;
+
+    fprintf(file, "\n========== PERINGATAN STOK ==========\n");
+
+    for (i = 0; i < t->jumlahBarang; i++) {
+        if (t->barang[i].stok < 5) {
+            fprintf(file, "PERINGATAN: %s (Kode: %s), stok tersisa %d\n",
+                    t->barang[i].nama,
+                    t->barang[i].kode,
+                    t->barang[i].stok);
+
+            ditemukan = 1;
+        }
+    }
+
+    if (!ditemukan) {
+        fprintf(file, "Tidak ada barang dengan stok di bawah 5.\n");
+    }
+}
+
+/* Membuat laporan mingguan */
+void buatLaporanMingguan(struct Toko *t, FILE *file) {
+    double pendapatan[7];
+
+    hitungPendapatan(t, pendapatan);
+
+    tampilkanMatriksPenjualan(t, file);
+    tampilkanPendapatan(file, pendapatan);
+    tampilkanBarangTerlaris(t, file);
+    tampilkanPeringatanStok(t, file);
+}
+
+/* Menu laporan mingguan */
+void menuLaporanMingguan(struct Toko *t) {
     int pilihan;
+    FILE *file;
 
     do {
-        printf("\n--- KELOLA AKUN KASIR ---\n");
-        printf("1. Buat akun kasir\n2. Daftar akun kasir\n3. Hapus akun kasir\n0. Kembali\n");
-        pilihan = bacaAngka("Pilih: ", 0, 3);
-        switch (pilihan) {
-        case 1: tambahKasir(t); break;
-        case 2: tampilKasir(t); break;
-        case 3: hapusKasir(t); break;
-        }
-    } while (pilihan != 0);
-}
+        printf("\n====================================\n");
+        printf("         LAPORAN MINGGUAN\n");
+        printf("====================================\n");
+        printf("1. Tampilkan laporan\n");
+        printf("2. Ekspor laporan ke file\n");
+        printf("0. Kembali\n");
+        printf("====================================\n");
+        printf("Pilih menu: ");
 
-// --------------Login------------------
-//Fungsi login: memeriksa username dan password
-static int login(const struct Toko *t, char *pengguna)
-{
-    char user[PANJANG_AKUN], pass[PANJANG_AKUN];
-    int percobaan, i;
+        if (scanf("%d", &pilihan) != 1) {
+            printf("Input harus berupa angka!\n");
 
-    printf("\n===== TOKO SEJAHTERA =====\n1. Login\n0. Keluar\n");
-    if (bacaAngka("Pilih: ", 0, 1) == 0)
-        return LOGIN_KELUAR;
-
-    for (percobaan = 1; percobaan <= 3; percobaan++) {
-        bacaBaris("Username : ", user, sizeof(user));
-        bacaBaris("Password : ", pass, sizeof(pass));
-
-        if (strcmp(user, t->owner.username) == 0 && strcmp(pass, t->owner.password) == 0) {
-            strcpy(pengguna, user);
-            return PERAN_OWNER;
-        }
-        i = cariKasir(t, user);
-        if (i != -1 && strcmp(pass, t->kasir[i].password) == 0) {
-            strcpy(pengguna, user);
-            return PERAN_KASIR;
-        }
-        printf("Username atau password salah (%d dari 3).\n", percobaan);
-    }
-    printf("Terlalu banyak percobaan gagal.\n");
-    return LOGIN_GAGAL;
-}
-
-// ----------Menu sesuai akun----------
-//Fungsi menuOwner: menu untuk owner
-static void menuOwner(struct Toko *t, const char *pengguna)
-{
-    int pilihan;
-
-    do {
-        printf("\n===== MENU OWNER (%s) =====\n", pengguna);
-        printf("1. Kelola Barang (tambah, tampil, cari, ubah)\n");
-        printf("2. Kelola Akun Kasir\n");
-        printf("3. Laporan Mingguan\n");
-        printf("4. Simpan Data\n");
-        printf("0. Logout\n");
-        pilihan = bacaAngka("Pilih menu: ", 0, 4);
-
-        switch (pilihan) {
-        case 1:     //Kelola Barang
-            menuBarang(t);
-            simpanData(t);
-            break;
-        case 2:
-            menuAkun(t);
-            break;
-        case 3:     //Laporan Mingguan
-            menuLaporanMingguan(t);
-            break;
-        case 4:     //Simpan Data
-            if (simpanData(t)) {
-                printf("Data tersimpan.\n");
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {
             }
-            break;
+
+            continue;
         }
-    } while (pilihan != 0);
-}
 
-//Fungsi menuKasir: menu untuk kasir
-static void menuKasir(struct Toko *t, const char *pengguna)
-{
-    int pilihan;
-
-    do {
-        printf("\n===== MENU KASIR (%s) =====\n", pengguna);
-        printf("1. Kelola Barang (tambah, tampil, cari, ubah)\n");
-        printf("2. Transaksi Penjualan\n");
-        printf("3. Laporan Mingguan\n");
-        printf("4. Simpan Data\n");
-        printf("0. Keluar (simpan otomatis)\n");
-        pilihan = bacaAngka("Pilih menu: ", 0, 4);
+        while (getchar() != '\n') {
+        }
 
         switch (pilihan) {
-        case 1:     //Kelola Barang
-            menuBarang(t);
-            simpanData(t);
-            break;
-        case 2:     //Transaksi Penjualan
-            transaksiPenjualan(t, pengguna);
-            break;
-        case 3:     //Laporan Mingguan
-            menuLaporanMingguan(t);
-            break;
-        case 4:     //Simpan Data
-            if (simpanData(t)) {
-                printf("Data tersimpan.\n");
-            }
-            break;
+            case 1:
+                buatLaporanMingguan(t, stdout);
+                break;
+
+            case 2:
+                file = fopen("laporan_mingguan.txt", "w");
+
+                if (file == NULL) {
+                    printf("Gagal membuat file laporan!\n");
+                } else {
+                    buatLaporanMingguan(t, file);
+                    fclose(file);
+
+                    printf("Laporan berhasil disimpan ke laporan_mingguan.txt\n");
+                }
+                break;
+
+            case 0:
+                printf("Kembali ke menu utama.\n");
+                break;
+
+            default:
+                printf("Pilihan tidak tersedia!\n");
         }
+
     } while (pilihan != 0);
-}
-
-//Fungsi main: titik awal program
-int main(void)
-{
-    struct Toko toko;                               //seluruh data program
-    char pengguna[PANJANG_AKUN];
-    int peran;
-
-    if (!muatData(&toko)) {
-        printf("File data rusak. Periksa file .txt di folder program.\n");
-        return 1;
-    }
-
-    do {
-        peran = login(&toko, pengguna);
-        if (peran == PERAN_OWNER)
-            menuOwner(&toko, pengguna);
-        else if (peran == PERAN_KASIR)
-            menuKasir(&toko, pengguna);
-        if (peran == PERAN_OWNER || peran == PERAN_KASIR)
-            simpanData(&toko);                      //simpan otomatis saat logout
-    } while (peran != LOGIN_KELUAR);
-
-    printf("Terima kasih.\n");
-    return 0;
 }
