@@ -1,4 +1,4 @@
-/// menu utama, login, dan akun kasir
+/// menu utama, login, dan akun kasir(Diah)
 #include <stdio.h>
 #include <string.h>
 #include "toko.h"
