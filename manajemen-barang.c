@@ -88,6 +88,41 @@ static void ubahBarang(struct Toko *t)
         printf("Data berhasil diubah.\n");
 }
 
+//Modul A - (Sampe) - Menghapus barang
+static void hapusBarang(struct Toko *t)
+{
+    char kode[10];
+    int i, j, konfirmasi;
+
+    if (t->jumlahBarang == 0) {
+        printf("Belum ada data barang.\n");
+        return;
+    }
+
+    bacaKode(kode);
+    i = cariIndeks(t, kode);
+    if (i == -1) {
+        printf("Barang tidak ditemukan.\n");
+        return;
+    }
+
+    tampilBarang(t, i, i + 1);
+    printf("\nYakin ingin menghapus barang ini?\n1. Ya\n0. Batal\n");
+    konfirmasi = bacaAngka("Pilih: ", 0, 1);
+
+    if (konfirmasi == 1) {
+        for (j = i; j < t->jumlahBarang - 1; j++) {
+            t->barang[j] = t->barang[j + 1];
+        }
+        t->jumlahBarang--;
+        printf("Barang berhasil dihapus.\n");
+    } else {
+        printf("Penghapusan dibatalkan.\n");
+    }
+}
+
+
+
 //Modul A - (sampe) - menambahkan menu kelola barang
 void menuBarang(struct Toko *t)
 {
@@ -97,7 +132,7 @@ void menuBarang(struct Toko *t)
         printf("\n--- KELOLA BARANG ---\n");
         printf("1. Tambah barang\n2. Tampilkan semua barang\n");
         printf("3. Cari barang\n4. Ubah harga/stok\n 5. Hapus barang\n0. Kembali\n");
-        pilihan = bacaAngka("Pilih: ", 0, 4);
+        pilihan = bacaAngka("Pilih: ", 0, 5);
         switch (pilihan) {
         case 1: tambahBarang(t); break;
         case 2: tampilBarang(t, 0, t->jumlahBarang); break;
