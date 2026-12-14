@@ -204,13 +204,13 @@ static int muatMinggu(struct Toko *t)
     return 1;
 }
 
-/* [Modul D - satya] Fungsi bacaAkun: memecah baris username;password */
+//Fungsi bacaAkun: memecah baris username;password (Diah)
 static int bacaAkun(const char *baris, struct Akun *a)
 {
     return sscanf(baris, "%19[^;];%19[^;]", a->username, a->password) == 2;
 }
 
-/* [Modul D - satya] Fungsi muatAkun: memuat akun owner dan kasir */
+//muatAkun: memuat akun owner dan kasir (Diah)
 static int muatAkun(struct Toko *t)
 {
     FILE *f;
