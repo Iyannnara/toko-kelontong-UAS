@@ -96,13 +96,14 @@ void menuBarang(struct Toko *t)
     do {
         printf("\n--- KELOLA BARANG ---\n");
         printf("1. Tambah barang\n2. Tampilkan semua barang\n");
-        printf("3. Cari barang\n4. Ubah harga/stok\n0. Kembali\n");
+        printf("3. Cari barang\n4. Ubah harga/stok\n 5. Hapus barang\n0. Kembali\n");
         pilihan = bacaAngka("Pilih: ", 0, 4);
         switch (pilihan) {
         case 1: tambahBarang(t); break;
         case 2: tampilBarang(t, 0, t->jumlahBarang); break;
         case 3: cariBarang(t); break;
         case 4: ubahBarang(t); break;
+        case 5: hapusBarang(t); break;
         }
     } while (pilihan != 0);
 }
