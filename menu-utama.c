@@ -159,7 +159,7 @@ static void menuOwner(struct Toko *t, const char *pengguna)
             menuAkun(t);
             break;
         case 3:     //Laporan Mingguan
-            laporanMingguan(t);
+            menuLaporanMingguans(t);
             break;
         case 4:     //Simpan Data
             if (simpanData(t)) {
@@ -171,6 +171,7 @@ static void menuOwner(struct Toko *t, const char *pengguna)
 }
 
 //Fungsi menuKasir: menu untuk kasir
+static void menuKasir(struct Toko *t, const char *pengguna)
 {
     int pilihan;
 
@@ -192,7 +193,7 @@ static void menuOwner(struct Toko *t, const char *pengguna)
             transaksiPenjualan(t, pengguna);
             break;
         case 3:     //Laporan Mingguan
-            laporanMingguan(t);
+            menuLaporanMingguan(t);
             break;
         case 4:     //Simpan Data
             if (simpanData(t)) {
@@ -228,4 +229,3 @@ int main(void)
     printf("Terima kasih.\n");
     return 0;
 }
-
