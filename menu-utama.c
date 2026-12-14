@@ -159,7 +159,7 @@ static void menuOwner(struct Toko *t, const char *pengguna)
             menuAkun(t);
             break;
         case 3:     //Laporan Mingguan
-            menuLaporanMingguans(t);
+            menuLaporanMingguan(t);
             break;
         case 4:     //Simpan Data
             if (simpanData(t)) {
