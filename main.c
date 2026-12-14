@@ -4,6 +4,70 @@
 #include <ctype.h>
 #include "toko.h"
 
+void bacaBaris(const char *pesan, char *hasil, int ukuran)
+{
+    int c;
+
+    printf("%s", pesan);
+    fflush(stdout);
+    if (fgets(hasil, ukuran, stdin) == NULL) {      /* input habis (Ctrl+Z) */
+        printf("\nInput berakhir, program ditutup.\n");
+        exit(0);
+    }
+    if (strchr(hasil, '\n') == NULL)                /* ketikan lebih panjang dari ukuran */
+        while ((c = getchar()) != '\n' && c != EOF) { }
+    hasil[strcspn(hasil, "\n")] = '\0';             /* buang Enter di akhir */
+}
+
+int bacaAngka(const char *pesan, int min, int max)
+{
+    char teks[50];
+    char *sisa;
+    long nilai;
+
+    while (1) {
+        bacaBaris(pesan, teks, sizeof(teks));
+        nilai = strtol(teks, &sisa, 10);
+        /* sisa == teks : tidak ada angka.  *sisa != 0 : ada huruf setelah angka */
+        if (sisa != teks && *sisa == '\0' && nilai >= min && nilai <= max)
+            return (int)nilai;
+        printf("  Input tidak valid. Masukkan angka %d sampai %d.\n", min, max);
+    }
+}
+
+void bacaTeks(const char *pesan, char *hasil, int ukuran)
+{
+    while (1) {
+        bacaBaris(pesan, hasil, ukuran);
+        if (hasil[0] != '\0' && strchr(hasil, ';') == NULL)
+            return;
+        printf("  Tidak boleh kosong atau mengandung tanda ';'.\n");
+    }
+}
+
+void bacaKode(char *kode)
+{
+    int i;
+
+    bacaTeks("Kode barang : ", kode, 10);
+    for (i = 0; kode[i] != '\0'; i++)
+        kode[i] = (char)toupper((unsigned char)kode[i]);
+}
+
+int bacaYaTidak(const char *pesan)
+{
+    char jawab[10];
+
+    while (1) {
+        bacaBaris(pesan, jawab, sizeof(jawab));
+        if (jawab[1] == '\0' && tolower((unsigned char)jawab[0]) == 'y')
+            return 1;
+        if (jawab[1] == '\0' && tolower((unsigned char)jawab[0]) == 'n')
+            return 0;
+        printf("  Jawab dengan y atau n.\n");
+    }
+}
+
 //Modul B,C,D definisi fungsi tanggal (Farez)
 int hariDalamBulan(int bulan, int tahun){
     int hari[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -50,6 +114,12 @@ void tanggalDariNomor(int nomor, int *d, int *m, int *y){
     *y = tahun;
     *m = bulan;
     *d = nomor - nomorHari(1, bulan, tahun) + 1;
+}
+
+const char *namaHari(int hari)
+{
+    const char *nama[7] = {"Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"};
+    return nama[hari - 1];
 }
 
 void bacaTanggal(int *d, int *m, int *y)
@@ -134,15 +204,13 @@ static int muatMinggu(struct Toko *t)
     return 1;
 }
 
-
-//Fungsi bacaAkun: memecah baris username;password (Diah)
+/* [Modul D - satya] Fungsi bacaAkun: memecah baris username;password */
 static int bacaAkun(const char *baris, struct Akun *a)
 {
     return sscanf(baris, "%19[^;];%19[^;]", a->username, a->password) == 2;
 }
 
-
-//Fungsi muatAkun: memuat akun owner dan kasir (Diah)
+/* [Modul D - satya] Fungsi muatAkun: memuat akun owner dan kasir */
 static int muatAkun(struct Toko *t)
 {
     FILE *f;
@@ -183,7 +251,6 @@ static int muatAkun(struct Toko *t)
     fclose(f);
     return 1;
 }
-
 
 /* [Modul D - satya] Fungsi muatData: memuat semua data saat program dibuka */
 int muatData(struct Toko *t)
