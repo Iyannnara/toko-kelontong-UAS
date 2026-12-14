@@ -29,7 +29,7 @@
 //Login (Diah)
 #define MAX_KASIR      20                        
 #define PANJANG_AKUN   20                       
-#define MIN_PASSWORD   4   
+#define MIN_PASSWORD   4  
 //File
 #define FILE_OWNER     "akun-owner.txt"          
 #define FILE_KASIR     "akun-kasir.txt"  
